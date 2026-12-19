@@ -32,9 +32,7 @@ from starlette.routing import Mount, Route
 # Configuración
 # ─────────────────────────────────────────────────────────────────────────────
 
-BIENESTAR_URL = (
-    "https://www.politecnicojic.edu.co/presentacion-bienestar-institucional"
-)
+BIENESTAR_URL = "https://www.politecnicojic.edu.co/presentacion-bienestar-institucional"
 
 HTTP_TIMEOUT = httpx.Timeout(timeout=20.0)
 
@@ -65,12 +63,13 @@ log = logging.getLogger("mcp-bienestar")
 # Scraping
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 async def _fetch_html(url: str) -> str:
     """Descarga el HTML de la URL con httpx de forma completamente asíncrona."""
     async with httpx.AsyncClient(
-            headers=REQUEST_HEADERS,
-            timeout=HTTP_TIMEOUT,
-            follow_redirects=True,
+        headers=REQUEST_HEADERS,
+        timeout=HTTP_TIMEOUT,
+        follow_redirects=True,
     ) as client:
         response = await client.get(url)
         response.raise_for_status()
@@ -102,8 +101,7 @@ def _parse_bienestar(html: str) -> list[dict[str, str]]:
     body: Tag | None = soup.find("div", itemprop="articleBody")
     if not body:
         log.warning(
-            "No se encontró div[itemprop='articleBody']; "
-            "buscando en todo el documento."
+            "No se encontró div[itemprop='articleBody']; buscando en todo el documento."
         )
         body = soup  # type: ignore[assignment]
 
@@ -247,30 +245,33 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
         sections = _parse_bienestar(html)
 
         if not sections:
-            return [TextContent(
-                type="text",
-                text=json.dumps(
-                    {
-                        "advertencia": (
-                            "No se encontraron secciones de bienestar. "
-                            "La estructura del sitio pudo haber cambiado."
-                        )
-                    },
-                    ensure_ascii=False,
-                ),
-            )]
+            return [
+                TextContent(
+                    type="text",
+                    text=json.dumps(
+                        {
+                            "advertencia": (
+                                "No se encontraron secciones de bienestar. "
+                                "La estructura del sitio pudo haber cambiado."
+                            )
+                        },
+                        ensure_ascii=False,
+                    ),
+                )
+            ]
 
         # Filtro opcional por palabra clave (case-insensitive)
         if filtro:
             keyword = filtro.strip().lower()
             sections = [
-                s for s in sections
-                if keyword in s["seccion"].lower()
-                   or keyword in s["contenido"].lower()
+                s
+                for s in sections
+                if keyword in s["seccion"].lower() or keyword in s["contenido"].lower()
             ]
             log.info(
                 "Filtro '%s' aplicado: %d sección(es) encontradas.",
-                filtro, len(sections),
+                filtro,
+                len(sections),
             )
         else:
             log.info("Sin filtro: %d sección(es) encontradas.", len(sections))
@@ -280,7 +281,9 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
         return [TextContent(type="text", text=payload)]
 
     except Exception as exc:  # noqa: BLE001
-        msg = {"error": f"Error durante el parseo del HTML: {type(exc).__name__}: {exc}"}
+        msg = {
+            "error": f"Error durante el parseo del HTML: {type(exc).__name__}: {exc}"
+        }
         log.exception("Error de parseo en consultar_bienestar_estudiantil")
         return [TextContent(type="text", text=json.dumps(msg, ensure_ascii=False))]
 
@@ -301,9 +304,9 @@ async def sse_endpoint(request: Request):
     El SDK devuelve una respuesta SSE y conecta los streams al mcp_server.
     """
     async with sse_transport.connect_sse(
-            request.scope,
-            request.receive,
-            request._send,  # noqa: SLF001
+        request.scope,
+        request.receive,
+        request._send,  # noqa: SLF001
     ) as (read_stream, write_stream):
         await mcp_server.run(
             read_stream,

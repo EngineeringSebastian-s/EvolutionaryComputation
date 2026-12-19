@@ -58,12 +58,13 @@ log = logging.getLogger("mcp-biblioteca")
 # Scraping
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 async def _fetch_html(url: str) -> str:
     """Descarga el HTML con httpx de forma asíncrona."""
     async with httpx.AsyncClient(
-            headers=REQUEST_HEADERS,
-            timeout=HTTP_TIMEOUT,
-            follow_redirects=True,
+        headers=REQUEST_HEADERS,
+        timeout=HTTP_TIMEOUT,
+        follow_redirects=True,
     ) as client:
         response = await client.get(url)
         response.raise_for_status()
@@ -121,8 +122,7 @@ def _parse_servicios(html: str) -> list[dict[str, str]]:
     body: Tag | None = soup.find("div", itemprop="articleBody")
     if not body:
         log.warning(
-            "No se encontró div[itemprop='articleBody']; "
-            "buscando en todo el documento."
+            "No se encontró div[itemprop='articleBody']; buscando en todo el documento."
         )
         body = soup  # type: ignore[assignment]
 
@@ -278,30 +278,34 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
         services = _parse_servicios(html)
 
         if not services:
-            return [TextContent(
-                type="text",
-                text=json.dumps(
-                    {
-                        "advertencia": (
-                            "No se encontraron servicios. "
-                            "La estructura del sitio pudo haber cambiado."
-                        )
-                    },
-                    ensure_ascii=False,
-                ),
-            )]
+            return [
+                TextContent(
+                    type="text",
+                    text=json.dumps(
+                        {
+                            "advertencia": (
+                                "No se encontraron servicios. "
+                                "La estructura del sitio pudo haber cambiado."
+                            )
+                        },
+                        ensure_ascii=False,
+                    ),
+                )
+            ]
 
         # Filtro opcional por palabra clave (case-insensitive, busca en ambos campos)
         if filtro:
             keyword = filtro.strip().lower()
             services = [
-                s for s in services
+                s
+                for s in services
                 if keyword in s["servicio"].lower()
-                   or keyword in s["descripcion"].lower()
+                or keyword in s["descripcion"].lower()
             ]
             log.info(
                 "Filtro '%s' aplicado: %d servicio(s) encontrados.",
-                filtro, len(services),
+                filtro,
+                len(services),
             )
         else:
             log.info("Sin filtro: %d servicio(s) encontrados.", len(services))
@@ -311,7 +315,9 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
         return [TextContent(type="text", text=payload)]
 
     except Exception as exc:  # noqa: BLE001
-        msg = {"error": f"Error durante el parseo del HTML: {type(exc).__name__}: {exc}"}
+        msg = {
+            "error": f"Error durante el parseo del HTML: {type(exc).__name__}: {exc}"
+        }
         log.exception("Error de parseo en consultar_servicios_biblioteca")
         return [TextContent(type="text", text=json.dumps(msg, ensure_ascii=False))]
 
@@ -332,9 +338,9 @@ async def sse_endpoint(request: Request):
     El SDK gestiona el handshake y conecta los streams al mcp_server.
     """
     async with sse_transport.connect_sse(
-            request.scope,
-            request.receive,
-            request._send,  # noqa: SLF001
+        request.scope,
+        request.receive,
+        request._send,  # noqa: SLF001
     ) as (read_stream, write_stream):
         await mcp_server.run(
             read_stream,

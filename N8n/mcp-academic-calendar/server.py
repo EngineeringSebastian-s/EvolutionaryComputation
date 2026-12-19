@@ -61,12 +61,13 @@ log = logging.getLogger("mcp-horarios")
 # Lógica de scraping
 # ─────────────────────────────────────────────
 
+
 async def _fetch_html(url: str) -> str:
     """Descarga el HTML de la URL dada de forma asíncrona."""
     async with httpx.AsyncClient(
-            headers=REQUEST_HEADERS,
-            timeout=HTTP_TIMEOUT,
-            follow_redirects=True,
+        headers=REQUEST_HEADERS,
+        timeout=HTTP_TIMEOUT,
+        follow_redirects=True,
     ) as client:
         response = await client.get(url)
         response.raise_for_status()
@@ -96,7 +97,9 @@ def _parse_calendario(html: str) -> list[dict[str, str]]:
     article_body = soup.find("div", itemprop="articleBody")
     if not article_body:
         # Fallback: buscar directamente en todo el documento
-        log.warning("No se encontró div[itemprop='articleBody']; buscando en documento completo.")
+        log.warning(
+            "No se encontró div[itemprop='articleBody']; buscando en documento completo."
+        )
         article_body = soup
 
     for periodo_div in article_body.find_all("div", recursive=False):
@@ -112,7 +115,6 @@ def _parse_calendario(html: str) -> list[dict[str, str]]:
 
         # Iterar sobre cada bloque de categoría
         for item in periodo_div.find_all("div", class_="toggle-item"):
-
             # Nombre de la categoría
             enlace_div = item.find("div", class_="toggle-enlace")
             if enlace_div:
@@ -128,12 +130,14 @@ def _parse_calendario(html: str) -> list[dict[str, str]]:
 
                 # Emparejar titulo[i] con fecha[i]
                 for titulo, fecha in zip(titulos, fechas):
-                    events.append({
-                        "periodo": periodo_nombre,
-                        "categoria": categoria,
-                        "evento": titulo.get_text(strip=True),
-                        "fecha": fecha.get_text(strip=True),
-                    })
+                    events.append(
+                        {
+                            "periodo": periodo_nombre,
+                            "categoria": categoria,
+                            "evento": titulo.get_text(strip=True),
+                            "fecha": fecha.get_text(strip=True),
+                        }
+                    )
 
     return events
 
@@ -181,13 +185,15 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
     """Despacha la llamada a la herramienta solicitada."""
 
     if name != "consultar_calendario_academico":
-        return [TextContent(
-            type="text",
-            text=json.dumps(
-                {"error": f"Herramienta desconocida: '{name}'"},
-                ensure_ascii=False,
-            ),
-        )]
+        return [
+            TextContent(
+                type="text",
+                text=json.dumps(
+                    {"error": f"Herramienta desconocida: '{name}'"},
+                    ensure_ascii=False,
+                ),
+            )
+        ]
 
     filtro_periodo: str | None = arguments.get("periodo")
 
@@ -199,22 +205,27 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
         events = _parse_calendario(html)
 
         if not events:
-            return [TextContent(
-                type="text",
-                text=json.dumps(
-                    {"advertencia": "No se encontraron eventos. La estructura del sitio pudo haber cambiado."},
-                    ensure_ascii=False,
-                ),
-            )]
+            return [
+                TextContent(
+                    type="text",
+                    text=json.dumps(
+                        {
+                            "advertencia": "No se encontraron eventos. La estructura del sitio pudo haber cambiado."
+                        },
+                        ensure_ascii=False,
+                    ),
+                )
+            ]
 
         # Aplicar filtro opcional de periodo
         if filtro_periodo:
             pattern = filtro_periodo.strip().lower()
-            events = [
-                e for e in events
-                if pattern in e["periodo"].lower()
-            ]
-            log.info("Filtro '%s' aplicado: %d evento(s) encontrados.", filtro_periodo, len(events))
+            events = [e for e in events if pattern in e["periodo"].lower()]
+            log.info(
+                "Filtro '%s' aplicado: %d evento(s) encontrados.",
+                filtro_periodo,
+                len(events),
+            )
         else:
             log.info("Sin filtro: %d evento(s) encontrados.", len(events))
 
@@ -239,7 +250,9 @@ async def call_tool(name: str, arguments: dict[str, Any]) -> list[TextContent]:
         return [TextContent(type="text", text=json.dumps(msg, ensure_ascii=False))]
 
     except Exception as exc:  # noqa: BLE001
-        msg = {"error": f"Error inesperado durante el scraping: {type(exc).__name__}: {exc}"}
+        msg = {
+            "error": f"Error inesperado durante el scraping: {type(exc).__name__}: {exc}"
+        }
         log.exception("Error inesperado en consultar_calendario_academico")
         return [TextContent(type="text", text=json.dumps(msg, ensure_ascii=False))]
 
@@ -261,9 +274,9 @@ async def sse_endpoint(request: Request):
     y conecta los streams de lectura/escritura al mcp_server.
     """
     async with sse_transport.connect_sse(
-            request.scope,
-            request.receive,
-            request._send,  # noqa: SLF001
+        request.scope,
+        request.receive,
+        request._send,  # noqa: SLF001
     ) as (read_stream, write_stream):
         await mcp_server.run(
             read_stream,

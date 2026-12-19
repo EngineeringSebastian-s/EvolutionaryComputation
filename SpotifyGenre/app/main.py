@@ -11,7 +11,7 @@ app = FastAPI(
     description="API estructurada para predicción de géneros musicales",
     version="1.0.0",
     docs_url="/docs",
-    redoc_url="/redoc"
+    redoc_url="/redoc",
 )
 
 # Incluimos los routers

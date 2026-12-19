@@ -15,4 +15,6 @@ def predict_genre(data: SongInput):
         return PredictionOutput(playlistgenre=str(resultado))
     except Exception as e:
         logger.error(f"Fallo en la predicción: {str(e)}")
-        raise HTTPException(status_code=500, detail="Error interno procesando la predicción")
+        raise HTTPException(
+            status_code=500, detail="Error interno procesando la predicción"
+        )
