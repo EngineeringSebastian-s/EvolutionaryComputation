@@ -15,10 +15,7 @@
       },
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.1,
-      "position": [
-        0,
-        0
-      ],
+      "position": [0, 0],
       "id": "d13574ea-7163-4766-b99c-f315b2e0bed9",
       "name": "Chat Trigger – POLI-Mente",
       "webhookId": "b074bd29-088d-46b1-96c8-e95d74622933"
@@ -35,10 +32,7 @@
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 1.7,
-      "position": [
-        480,
-        0
-      ],
+      "position": [480, 0],
       "id": "34763869-b7d4-495e-86ae-e568d9e0958e",
       "name": "Agente IA – POLI-Mente"
     },
@@ -56,10 +50,7 @@
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
       "typeVersion": 1.3,
-      "position": [
-        224,
-        224
-      ],
+      "position": [224, 224],
       "id": "a4bd0ab3-f756-49bf-8846-d0a2d4875f7d",
       "name": "Anthropic Claude – Sonnet 4.6",
       "credentials": {
@@ -75,10 +66,7 @@
       },
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
-      "position": [
-        384,
-        224
-      ],
+      "position": [384, 224],
       "id": "2a839d95-f303-4b2c-9231-1552eded3e42",
       "name": "Memoria de Conversación"
     },
@@ -91,10 +79,7 @@
       },
       "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
       "typeVersion": 1.2,
-      "position": [
-        544,
-        224
-      ],
+      "position": [544, 224],
       "id": "d1a6be23-3b3e-4c23-9d8e-fffe9b8adeeb",
       "name": "MCP – Biblioteca Digital Poli"
     },
@@ -107,10 +92,7 @@
       },
       "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
       "typeVersion": 1.2,
-      "position": [
-        704,
-        224
-      ],
+      "position": [704, 224],
       "id": "855911f7-7447-4bad-a0c2-1b89c4f27fa0",
       "name": "MCP – Horarios Académicos Poli"
     },
@@ -123,10 +105,7 @@
       },
       "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
       "typeVersion": 1.2,
-      "position": [
-        864,
-        224
-      ],
+      "position": [864, 224],
       "id": "2bc04b17-e275-4caf-9c08-5d9d382a3309",
       "name": "MCP – Bienestar Estudiantil Poli"
     }
