@@ -26,4 +26,12 @@ services:
       - API_URL=http://spotify-genre-api:8000/predict
     depends_on:
       - spotify-genre-api
-    command: [ "streamlit", "run", "app/streamlit_app.py", "--server.port", "8501", "--server.address", "0.0.0.0" ]
+    command: [
+      "streamlit",
+      "run",
+      "app/streamlit_app.py",
+      "--server.port",
+      "8501",
+      "--server.address",
+      "0.0.0.0",
+    ]
